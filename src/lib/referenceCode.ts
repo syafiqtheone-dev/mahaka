@@ -58,6 +58,7 @@ export interface DeliveryCodeParts {
   commodityCode: string
   factoryCode: string
   buyerCode: string
+  originCode: string
   date: string
 }
 
@@ -69,6 +70,7 @@ export function buildDeliveryCode(parts: DeliveryCodeParts) {
     formatSequence(parts.sequence),
     sanitizeSegment(parts.factoryCode) || 'FAC',
     sanitizeSegment(parts.buyerCode) || 'BUY',
+    sanitizeSegment(parts.originCode) || 'ORG',
     formatDeliveryDateCode(parts.date),
   ].join('-')
 }

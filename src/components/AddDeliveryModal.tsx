@@ -120,6 +120,7 @@ export function AddDeliveryModal({
       commodityCode: form.commodityCode,
       factoryCode: factory?.code ?? '',
       buyerCode: buyer?.code ?? '',
+      originCode: origin?.code ?? '',
       date: form.date,
     })
 
@@ -187,6 +188,7 @@ export function AddDeliveryModal({
         commodityCode: form.commodityCode,
         factoryCode: factory.code,
         buyerCode: buyer.code,
+        originCode: origin.code,
         date: form.date,
       }
       const allocated = await allocateDeliveryReferences(dataset, parts, trucks.length)
