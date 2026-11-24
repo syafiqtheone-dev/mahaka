@@ -11,6 +11,7 @@ import {
   FileSpreadsheet,
   Grid3X3,
   LayoutDashboard,
+  Loader2,
   Menu,
   Printer,
   Receipt,
@@ -69,6 +70,9 @@ import {
 } from './lib/exportData'
 import { generatePdfReport } from './lib/pdfReport'
 import type { PdfReportConfig, ReportType } from './lib/pdfReport'
+import { fetchCloudDataset, isSupabaseConfigured, saveCloudDataset, supabase } from './lib/supabaseClient'
+import { useAuth } from './hooks/useAuth'
+import { AuthGate } from './components/AuthGate'
 import { formatDate, formatTodayLong, formatInteger, formatQuantity, isoWeek, weekOfMonth } from './lib/format'
 import { getDeliveryCode } from './lib/referenceCode'
 import {
@@ -83,6 +87,7 @@ import {
 import { derivePudPaymentStatus, pudTotalValue } from './lib/pudEngine'
 import { Badge, Button } from './components/ui'
 import { PdfExportModal } from './components/PdfExportModal'
+import { MonthSelector } from './components/MonthSelector'
 import { FilterBar } from './components/FilterBar'
 import { DeliveryDrawer } from './components/DeliveryDrawer'
 import { ExecutiveOverview } from './pages/ExecutiveOverview'
@@ -208,6 +213,10 @@ export default function App() {
     storageError,
     initialDataset,
   } = useDataset()
+  const { session, loading: authLoading } = useAuth()
+  const [cloudState, setCloudState] = useState<'idle' | 'loading' | 'saved' | 'error'>('idle')
+  const [cloudReady, setCloudReady] = useState(false)
+  const cloudTimer = useRef<number | null>(null)
   const [page, setPage] = useState<Page>('executive')
   const [filters, setFilters] = useState<DashboardFilters>(() => getDefaultFilters(dataset))
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -270,6 +279,61 @@ export default function App() {
       if (toastTimer.current) window.clearTimeout(toastTimer.current)
     }
   }, [])
+
+  // Cloud-first: when authenticated, load the dataset document from Supabase.
+  useEffect(() => {
+    if (!isSupabaseConfigured || !session) return
+    let active = true
+    setCloudState('loading')
+    fetchCloudDataset()
+      .then((cloud) => {
+        if (!active) return
+        if (cloud) setDataset(cloud)
+        setCloudReady(true)
+        setCloudState('saved')
+      })
+      .catch(() => {
+        if (!active) return
+        setCloudReady(true)
+        setCloudState('error')
+      })
+    return () => {
+      active = false
+    }
+  }, [session, setDataset])
+
+  // Autosave: persist dataset changes to Supabase (debounced) once cloud is ready.
+  useEffect(() => {
+    if (!isSupabaseConfigured || !session || !cloudReady || !supabase) return
+    if (cloudTimer.current) window.clearTimeout(cloudTimer.current)
+    cloudTimer.current = window.setTimeout(() => {
+      saveCloudDataset(dataset)
+        .then(() => setCloudState('saved'))
+        .catch(() => setCloudState('error'))
+    }, 1200)
+    return () => {
+      if (cloudTimer.current) window.clearTimeout(cloudTimer.current)
+    }
+  }, [dataset, session, cloudReady])
+
+  const onSignOut = async () => {
+    await supabase?.auth.signOut()
+    setCloudReady(false)
+    setCloudState('idle')
+  }
+
+  const onSaveCloudNow = async () => {
+    if (!supabase) return
+    setCloudState('loading')
+    try {
+      await saveCloudDataset(dataset)
+      setCloudState('saved')
+      showToast('Dataset saved to Supabase')
+    } catch {
+      setCloudState('error')
+      showToast('Cloud save failed. Please try again.', 'error')
+    }
+  }
 
   const navigate = (next: Page) => {
     setPage(next)
@@ -1308,6 +1372,7 @@ export default function App() {
     onFocusFactory,
     onFocusBuyer,
     onFocusRoute,
+    onFilterChange,
     onExportCsv,
     onExportExcel,
     onPrint,
@@ -1373,6 +1438,22 @@ export default function App() {
       default:
         return <ExecutiveOverview {...pageProps} />
     }
+  }
+
+  if (isSupabaseConfigured && authLoading) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card auth-loading">
+          <span className="auth-logo">BBM</span>
+          <Loader2 size={22} className="spin" />
+          <p>Connecting…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (isSupabaseConfigured && !session) {
+    return <AuthGate />
   }
 
   return (
@@ -1446,6 +1527,43 @@ export default function App() {
             </div>
           </div>
           <div className="topbar-right">
+            <MonthSelector
+              value={filters.month}
+              onChange={(month) => onFilterChange({ month })}
+              availableMonths={options.months}
+            />
+            {isSupabaseConfigured ? (
+              <>
+                <span
+                  className={clsx(
+                    'cloud-status',
+                    cloudState === 'error' && 'cloud-status-error',
+                    cloudState === 'loading' && 'cloud-status-loading',
+                  )}
+                  title={
+                    cloudState === 'error'
+                      ? 'Cloud sync failed'
+                      : cloudState === 'loading'
+                        ? 'Syncing with Supabase…'
+                        : 'All changes saved to Supabase'
+                  }
+                >
+                  <span className="cloud-dot" />
+                  {cloudState === 'error'
+                    ? 'Sync error'
+                    : cloudState === 'loading'
+                      ? 'Syncing…'
+                      : 'Cloud synced'}
+                </span>
+                <Button size="sm" variant="ghost" onClick={onSaveCloudNow} disabled={cloudState === 'loading'}>
+                  {cloudState === 'loading' ? <Loader2 size={14} className="spin" /> : <Database size={14} />}
+                  Save
+                </Button>
+                <Button size="sm" variant="ghost" onClick={onSignOut}>
+                  Sign out
+                </Button>
+              </>
+            ) : null}
             <Badge tone="green" dot>
               Snapshot · {formatDate(dataset.meta.lastDate)}
             </Badge>

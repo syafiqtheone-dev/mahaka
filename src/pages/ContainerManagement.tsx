@@ -84,6 +84,8 @@ const emptyExpedition: ExpeditionInput = { name: '', prefix: '' }
 
 export function ContainerManagement({
   dataset,
+  filters,
+  onFilterChange,
   onCreateContainer,
   onUpdateContainer,
   onAddExpedition,
@@ -104,7 +106,13 @@ export function ContainerManagement({
   const resolveOriginName = (container: Container) =>
     originNameById.get(container.originId) ?? container.origin
 
-  const [month, setMonth] = useState<string>(() => currentMonthKey())
+  // Reporting month is driven by the global dashboard month selector so the
+  // whole dashboard stays consistent; the container month bar reads/writes it.
+  const month = filters.month || currentMonthKey()
+  const setMonth = (next: string | ((current: string) => string)) => {
+    const value = typeof next === 'function' ? next(month) : next
+    if (value) onFilterChange({ month: value })
+  }
   const [quick, setQuick] = useState<ContainerQuickFilter>('all')
   const [expeditionFilter, setExpeditionFilter] = useState('')
   const [travelFilter, setTravelFilter] = useState<TravelStatus | ''>('')

@@ -5545,3 +5545,238 @@ body.modal-open {
     max-width: 100%;
   }
 }
+
+/* ============================================================================
+ * Cloud (Supabase) auth + sync
+ * ========================================================================== */
+
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(23, 132, 97, 0.16), transparent 60%),
+    linear-gradient(180deg, #f4f8f6 0%, #eef4f1 100%);
+}
+
+.auth-card {
+  width: 400px;
+  max-width: 100%;
+  padding: 30px 28px 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-card.auth-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  width: 260px;
+  text-align: center;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.auth-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+.auth-company {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.auth-sub {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.auth-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e8f5ef;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+
+.auth-card h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.auth-hint {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-form .btn {
+  margin-top: 4px;
+  justify-content: center;
+}
+
+.cloud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8f5ef;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cloud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.cloud-status-loading .cloud-dot {
+  background: var(--amber, #f5a34a);
+}
+
+.cloud-status-error {
+  background: #fdeef1;
+  color: #d45d75;
+}
+
+.cloud-status-error .cloud-dot {
+  background: #d45d75;
+}
+
+@media (max-width: 560px) {
+  .cloud-status {
+    display: none;
+  }
+}
+
+/* ============================================================================
+ * Reporting month selector (topbar)
+ * ========================================================================== */
+
+.month-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.month-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: var(--muted-2);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.month-nav:hover {
+  background: var(--muted);
+}
+
+.month-nav:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.month-select {
+  width: 150px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+
+.month-select:focus {
+  border-color: var(--green);
+}
+
+.month-today {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #eef5ef;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.month-today:hover {
+  background: #e0f0e6;
+}
+
+.month-selector + .cloud-status,
+.month-selector + .cloud-status-error,
+.month-selector + .cloud-status-loading {
+  margin-left: 6px;
+}
+
+@media (max-width: 640px) {
+  .month-select {
+    width: 120px;
+    font-size: 12px;
+  }
+
+  .month-today {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

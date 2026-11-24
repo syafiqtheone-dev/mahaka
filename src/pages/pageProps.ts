@@ -37,6 +37,7 @@ export interface DashboardPageProps {
   onFocusFactory: (factory: string) => void
   onFocusBuyer: (buyer: string) => void
   onFocusRoute: (factory: string, buyer: string) => void
+  onFilterChange: (patch: Partial<DashboardFilters>) => void
   onExportCsv: () => void
   onExportExcel: () => void
   onPrint: () => void
