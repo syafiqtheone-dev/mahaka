@@ -236,6 +236,7 @@ export interface Delivery {
   origin: string
   destination: string
   truckPlate: string
+  vehicleCode: string | null
   quantityMt: number
   quantityKg: number
   orderedQtyMt: number | null
@@ -273,6 +274,7 @@ export interface DeliveryEditInput {
   originId: string
   destination: string
   truckPlate: string
+  vehicleCode: string
   date: string
   quantityKg: string
   notes: string

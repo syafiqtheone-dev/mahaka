@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Dataset, Expedition } from '../types'
 import snapshot from '../data/reference-snapshot.json'
 import { importDeliveriesFromFile } from '../lib/importData'
+import { synchronizeDeliveryCodes } from '../lib/referenceCode'
 
 const STORAGE_KEY = 'bbm-pks-bi-dataset-v1'
 const SEQUENCE_STORAGE_KEY = 'bbm-pks-bi-sequence-v1'
@@ -31,12 +32,16 @@ const initialDataset = withContainerDefaults(snapshot as unknown as Dataset)
 function loadDataset() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return initialDataset
+    if (!saved) {
+      return withContainerDefaults(synchronizeDeliveryCodes(initialDataset).dataset)
+    }
     const parsed = JSON.parse(saved) as Dataset
-    if (!parsed.deliveries || !parsed.factories || !parsed.buyers) return initialDataset
-    return withContainerDefaults(parsed)
+    if (!parsed.deliveries || !parsed.factories || !parsed.buyers) {
+      return withContainerDefaults(synchronizeDeliveryCodes(initialDataset).dataset)
+    }
+    return withContainerDefaults(synchronizeDeliveryCodes(parsed).dataset)
   } catch {
-    return initialDataset
+    return withContainerDefaults(synchronizeDeliveryCodes(initialDataset).dataset)
   }
 }
 

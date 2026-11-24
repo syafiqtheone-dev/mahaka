@@ -55,21 +55,19 @@ export function formatDeliveryDateCode(date: string | null | undefined) {
 
 export interface DeliveryCodeParts {
   sequence: number
-  commodityCode: string
   factoryCode: string
-  buyerCode: string
+  vehicleCode: string
   originCode: string
   date: string
 }
 
 export function buildDeliveryCode(parts: DeliveryCodeParts) {
-  const commodity = sanitizeSegment(parts.commodityCode) || PRIMARY_COMMODITY
   return [
     COMPANY_CODE,
-    commodity,
+    PRIMARY_COMMODITY,
     formatSequence(parts.sequence),
     sanitizeSegment(parts.factoryCode) || 'FAC',
-    sanitizeSegment(parts.buyerCode) || 'BUY',
+    sanitizeSegment(parts.vehicleCode) || 'VEH',
     sanitizeSegment(parts.originCode) || 'ORG',
     formatDeliveryDateCode(parts.date),
   ].join('-')
@@ -105,7 +103,7 @@ export function peekDeliveryCode(
 ) {
   return buildDeliveryCode({
     ...parts,
-    sequence: peekNextSequence(dataset, parts.commodityCode),
+    sequence: peekNextSequence(dataset, PRIMARY_COMMODITY),
   })
 }
 
@@ -144,15 +142,15 @@ export async function allocateDeliveryReferences(
   const total = Math.max(1, Math.floor(count))
   const compute = (): AllocateResult[] => {
     const store = readSequenceStore()
-    const stored = store[parts.commodityCode] ?? 0
-    const existing = maxExistingSequence(dataset, parts.commodityCode)
+    const stored = store[PRIMARY_COMMODITY] ?? 0
+    const existing = maxExistingSequence(dataset, PRIMARY_COMMODITY)
     const base = Math.max(stored, existing)
     const results: AllocateResult[] = []
     for (let offset = 1; offset <= total; offset += 1) {
       const sequence = base + offset
       results.push({ sequence, code: buildDeliveryCode({ ...parts, sequence }) })
     }
-    store[parts.commodityCode] = base + total
+    store[PRIMARY_COMMODITY] = base + total
     writeSequenceStore(store)
     return results
   }
@@ -165,4 +163,98 @@ export async function allocateDeliveryReference(
 ): Promise<AllocateResult> {
   const [result] = await allocateDeliveryReferences(dataset, parts, 1)
   return result
+}
+
+/* ------------------------------------------------------------------ *
+ * Delivery Recap Synchronization
+ * ------------------------------------------------------------------ */
+/** Result of synchronizing delivery reference codes across the dataset. */
+export interface SyncResult {
+  dataset: Dataset
+  synced: number
+  /** New max sequence after backfill (used to advance the sequence counter). */
+  newMaxSequence: number
+}
+
+/**
+ * Ensures every delivery has a consistent deliveryCode / referenceNo /
+ * sequenceNumber triplet:
+ * - deliveryCode null + referenceNo set   → backfill deliveryCode from referenceNo
+ * - deliveryCode set + referenceNo mismatch → sync referenceNo to deliveryCode
+ * - both missing                            → generate a new code from delivery parts
+ * - sequenceNumber null                     → extract from deliveryCode or set to max+1
+ *
+ * The sequence counter is advanced to cover any newly allocated sequences so
+ * future allocations never collide with backfilled records.
+ */
+export function synchronizeDeliveryCodes(dataset: Dataset): SyncResult {
+  let synced = 0
+  let maxSequence = 0
+
+  // First pass: determine max sequence from existing records.
+  for (const d of dataset.deliveries) {
+    if (typeof d.sequenceNumber === 'number' && d.sequenceNumber > maxSequence) {
+      maxSequence = d.sequenceNumber
+    }
+  }
+
+  const deliveries = dataset.deliveries.map((delivery) => {
+    let code = delivery.deliveryCode
+    let reference = delivery.referenceNo
+    let sequence = delivery.sequenceNumber
+    let changed = false
+
+    // Determine the canonical code: deliveryCode takes precedence, else referenceNo.
+    if (code) {
+      if (reference !== code) {
+        reference = code
+        changed = true
+      }
+    } else if (reference) {
+      code = reference
+      changed = true
+    } else {
+      // Both missing: generate a new code.
+      maxSequence += 1
+      sequence = maxSequence
+      code = buildDeliveryCode({
+        sequence,
+        factoryCode: delivery.factory,
+        vehicleCode: delivery.vehicleCode ?? '',
+        originCode: delivery.originCode,
+        date: delivery.date,
+      })
+      reference = code
+      changed = true
+    }
+
+    // Extract sequence from code if missing.
+    if (sequence == null) {
+      const match = /^BBM-PKS-(\d+)-/.exec(code)
+      if (match) {
+        sequence = Number(match[1])
+        changed = true
+      }
+    }
+    if (typeof sequence === 'number' && sequence > maxSequence) {
+      maxSequence = sequence
+    }
+
+    if (changed) {
+      synced += 1
+      return {
+        ...delivery,
+        deliveryCode: code,
+        referenceNo: reference,
+        sequenceNumber: sequence,
+      }
+    }
+    return delivery
+  })
+
+  return {
+    dataset: { ...dataset, deliveries },
+    synced,
+    newMaxSequence: maxSequence,
+  }
 }

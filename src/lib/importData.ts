@@ -348,6 +348,7 @@ export async function importDeliveriesFromFile(
       origin: origin?.name ?? originValue ?? '—',
       destination,
       truckPlate,
+      vehicleCode: truckPlate,
       quantityMt: quantity,
       quantityKg: quantity * 1000,
       orderedQtyMt: ordered,

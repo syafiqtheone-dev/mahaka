@@ -74,7 +74,7 @@ import { fetchCloudDataset, isSupabaseConfigured, saveCloudDataset, supabase } f
 import { useAuth } from './hooks/useAuth'
 import { AuthGate } from './components/AuthGate'
 import { formatDate, formatTodayLong, formatInteger, formatQuantity, isoWeek, weekOfMonth } from './lib/format'
-import { getDeliveryCode } from './lib/referenceCode'
+import { getDeliveryCode, synchronizeDeliveryCodes } from './lib/referenceCode'
 import {
   CUSTOM_PREFIX,
   conditionLabel,
@@ -216,6 +216,7 @@ export default function App() {
   } = useDataset()
   const { session, loading: authLoading } = useAuth()
   const [cloudState, setCloudState] = useState<'idle' | 'loading' | 'saved' | 'error'>('idle')
+  const [cloudError, setCloudError] = useState<string | null>(null)
   const [cloudReady, setCloudReady] = useState(false)
   const cloudTimer = useRef<number | null>(null)
   const [page, setPage] = useState<Page>('executive')
@@ -289,14 +290,16 @@ export default function App() {
     fetchCloudDataset()
       .then((cloud) => {
         if (!active) return
-        if (cloud) setDataset(cloud)
+        if (cloud) setDataset(synchronizeDeliveryCodes(cloud).dataset)
         setCloudReady(true)
         setCloudState('saved')
+        setCloudError(null)
       })
-      .catch(() => {
+      .catch((err) => {
         if (!active) return
         setCloudReady(true)
         setCloudState('error')
+        setCloudError(err instanceof Error ? err.message : String(err))
       })
     return () => {
       active = false
@@ -307,11 +310,17 @@ export default function App() {
   useEffect(() => {
     if (!isSupabaseConfigured || !session || !cloudReady || !supabase) return
     if (cloudTimer.current) window.clearTimeout(cloudTimer.current)
-    cloudTimer.current = window.setTimeout(() => {
-      saveCloudDataset(dataset)
-        .then(() => setCloudState('saved'))
-        .catch(() => setCloudState('error'))
-    }, 1200)
+      cloudTimer.current = window.setTimeout(() => {
+        saveCloudDataset(dataset)
+          .then(() => {
+            setCloudState('saved')
+            setCloudError(null)
+          })
+          .catch((err) => {
+            setCloudState('error')
+            setCloudError(err instanceof Error ? err.message : String(err))
+          })
+      }, 1200)
     return () => {
       if (cloudTimer.current) window.clearTimeout(cloudTimer.current)
     }
@@ -495,6 +504,7 @@ export default function App() {
       return { ok: false, message: 'Enter a valid delivery date.' }
     }
     if (!input.truckPlate.trim()) return { ok: false, message: 'Plate number is required.' }
+    if (!input.vehicleCode.trim()) return { ok: false, message: 'Vehicle code is required.' }
     const quantity = Number(input.quantityKg)
     if (!input.quantityKg.trim() || !Number.isFinite(quantity) || quantity <= 0) {
       return { ok: false, message: 'Delivered quantity must be a positive number in KG.' }
@@ -520,6 +530,7 @@ export default function App() {
       origin: origin.name,
       destination: input.destination.trim() || existing.destination,
       truckPlate: input.truckPlate.trim(),
+      vehicleCode: input.vehicleCode.trim(),
       quantityMt,
       quantityKg: quantity,
       orderedQtyMt: quantityMt,
@@ -554,6 +565,7 @@ export default function App() {
     push('Origin', existing.originCode, updated.originCode)
     push('Destination', existing.destination, updated.destination)
     push('Plate number', existing.truckPlate, updated.truckPlate)
+    push('Vehicle code', existing.vehicleCode, updated.vehicleCode)
     push('Delivery date', existing.date, updated.date)
     push(
       'Quantity',
@@ -1554,7 +1566,7 @@ export default function App() {
                   )}
                   title={
                     cloudState === 'error'
-                      ? 'Cloud sync failed'
+                      ? `Cloud sync failed: ${cloudError ?? 'unknown'}`
                       : cloudState === 'loading'
                         ? 'Syncing with Supabase…'
                         : 'All changes saved to Supabase'
@@ -1562,7 +1574,7 @@ export default function App() {
                 >
                   <span className="cloud-dot" />
                   {cloudState === 'error'
-                    ? 'Sync error'
+                    ? `Sync error: ${cloudError ?? 'unknown'}`
                     : cloudState === 'loading'
                       ? 'Syncing…'
                       : 'Cloud synced'}

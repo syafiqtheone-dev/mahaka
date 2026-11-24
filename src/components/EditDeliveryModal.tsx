@@ -21,6 +21,7 @@ interface EditForm {
   originId: string
   destination: string
   truckPlate: string
+  vehicleCode: string
   date: string
   quantity: string
   notes: string
@@ -36,6 +37,7 @@ function formFromDelivery(delivery: Delivery): EditForm {
     originId: delivery.originId,
     destination: delivery.destination,
     truckPlate: delivery.truckPlate,
+    vehicleCode: delivery.vehicleCode ?? '',
     date: delivery.date,
     quantity: String(Math.round((delivery.quantityKg ?? delivery.quantityMt * 1000) || 0)),
     notes: delivery.notes ?? '',
@@ -123,6 +125,7 @@ export function EditDeliveryModal({
       return 'Enter a valid delivery date.'
     }
     if (!form.truckPlate.trim()) return 'Plate number is required.'
+    if (!form.vehicleCode.trim()) return 'Vehicle code is required.'
     const quantity = Number(form.quantity)
     if (!form.quantity.trim() || !Number.isFinite(quantity) || quantity <= 0) {
       return 'Delivered quantity must be a positive number in KG.'
@@ -150,6 +153,7 @@ export function EditDeliveryModal({
         originId: form.originId,
         destination: form.destination,
         truckPlate: form.truckPlate,
+        vehicleCode: form.vehicleCode,
         date: form.date,
         quantityKg: form.quantity,
         notes: form.notes,
@@ -287,6 +291,17 @@ export function EditDeliveryModal({
                 type="text"
                 value={form.truckPlate}
                 onChange={(event) => update({ truckPlate: event.target.value })}
+                required
+              />
+            </label>
+
+            <label className="form-field">
+              <span>Vehicle code</span>
+              <input
+                type="text"
+                value={form.vehicleCode}
+                onChange={(event) => update({ vehicleCode: event.target.value })}
+                placeholder="e.g. VEH-001"
                 required
               />
             </label>

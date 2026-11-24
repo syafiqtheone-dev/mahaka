@@ -50,6 +50,7 @@ interface SharedForm {
   factoryId: string
   buyerId: string
   originId: string
+  vehicleCode: string
   date: string
 }
 
@@ -58,6 +59,7 @@ const emptyShared = (): SharedForm => ({
   factoryId: '',
   buyerId: '',
   originId: '',
+  vehicleCode: '',
   date: todayISO(),
 })
 
@@ -113,13 +115,12 @@ export function AddDeliveryModal({
   const buyer = activeBuyers.find((item) => item.id === form.buyerId)
   const origin = origins.find((item) => item.id === form.originId)
 
-  const baseSequence = peekNextSequence(dataset, form.commodityCode)
+  const baseSequence = peekNextSequence(dataset, PRIMARY_COMMODITY)
   const previewCodeAt = (index: number) =>
     buildDeliveryCode({
       sequence: baseSequence + index,
-      commodityCode: form.commodityCode,
       factoryCode: factory?.code ?? '',
-      buyerCode: buyer?.code ?? '',
+      vehicleCode: form.vehicleCode,
       originCode: origin?.code ?? '',
       date: form.date,
     })
@@ -153,6 +154,7 @@ export function AddDeliveryModal({
     if (!factory) return 'Select a factory.'
     if (!buyer) return 'Select a buyer.'
     if (!origin) return 'Select an origin.'
+    if (!form.vehicleCode.trim()) return 'Vehicle code is required.'
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(Date.parse(form.date))) {
       return 'Enter a valid delivery date.'
     }
@@ -185,9 +187,8 @@ export function AddDeliveryModal({
     setError('')
     try {
       const parts = {
-        commodityCode: form.commodityCode,
         factoryCode: factory.code,
-        buyerCode: buyer.code,
+        vehicleCode: form.vehicleCode.trim(),
         originCode: origin.code,
         date: form.date,
       }
@@ -232,6 +233,7 @@ export function AddDeliveryModal({
           origin: origin.name,
           destination: 'Harbor / Jetty (Container)',
           truckPlate: plate,
+          vehicleCode: form.vehicleCode.trim(),
           quantityMt,
           quantityKg: Number(truck.quantity),
           orderedQtyMt: quantityMt,
@@ -350,6 +352,17 @@ export function AddDeliveryModal({
                     </option>
                   ))}
                 </select>
+              </label>
+
+              <label className="form-field">
+                <span>Vehicle code</span>
+                <input
+                  type="text"
+                  value={form.vehicleCode}
+                  onChange={(event) => update({ vehicleCode: event.target.value })}
+                  placeholder="e.g. VEH-001"
+                  required
+                />
               </label>
 
               <label className="form-field">
