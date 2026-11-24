@@ -11,7 +11,7 @@ import type {
   MonthlySummary,
   WeeklySummary,
 } from '../types'
-import { daysBetween, percent, safeNumber } from './format.ts'
+import { daysBetween, percent, safeNumber, currentMonth } from './format.ts'
 import { getDeliveryQuantity, getQuantityBasis } from './deliveryQuantity.ts'
 
 export { getDeliveryQuantity, getQuantityBasis }
@@ -103,11 +103,12 @@ export function getFilterOptions(dataset: Dataset) {
 }
 
 export function getDefaultFilters(dataset: Dataset): DashboardFilters {
-  const dates = dataset.deliveries.map((delivery) => delivery.date).sort()
+  // Default the dashboard to the current business month (Asia/Makassar).
+  // This is a reporting filter only — no records are deleted or modified.
+  void dataset
   return {
     ...EMPTY_FILTERS,
-    from: dates[0] ?? '',
-    to: dates.at(-1) ?? '',
+    month: currentMonth(),
   }
 }
 
@@ -208,6 +209,32 @@ export function buildWeeklySummary(deliveries: Delivery[], monthlyTargetMt: numb
       targetMt,
       achievementPct: percent(value.quantityMt, targetMt),
     }))
+}
+
+/**
+ * Fixed four-period weekly breakdown for a single reporting month.
+ * Periods are day-of-month ranges (1-7, 8-14, 15-21, 22-end) and always
+ * return exactly four entries, so the chart never shows ISO week numbers and
+ * always renders four bars (zero-filled when a period has no deliveries).
+ */
+export function buildWeeklyPeriods(deliveries: Delivery[], monthlyTargetMt: number): WeeklySummary[] {
+  const targetMt = monthlyTargetMt / 4
+  const periods = [0, 0, 0, 0]
+  const trips = [0, 0, 0, 0]
+  deliveries.forEach((delivery) => {
+    const day = Number(delivery.date.slice(8, 10))
+    const index = Math.min(3, Math.floor((day - 1) / 7))
+    periods[index] += getDeliveryQuantity(delivery)
+    trips[index] += 1
+  })
+  return periods.map((quantityMt, index) => ({
+    week: index + 1,
+    label: `Week ${index + 1}`,
+    quantityMt,
+    trips: trips[index],
+    targetMt,
+    achievementPct: percent(quantityMt, targetMt),
+  }))
 }
 
 export function buildMonthlySummary(deliveries: Delivery[], monthlyTargetMt: number): MonthlySummary[] {

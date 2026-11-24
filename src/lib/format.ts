@@ -147,6 +147,17 @@ export function currentMonth() {
   return todayISO().slice(0, 7)
 }
 
+/** Shift a YYYY-MM key by `delta` months (handles year rollover). */
+export function shiftMonth(month: string, delta: number): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(month)
+  if (!match) return month
+  let year = Number(match[1])
+  let monthIndex = Number(match[2]) - 1 + delta
+  year += Math.floor(monthIndex / 12)
+  monthIndex = ((monthIndex % 12) + 12) % 12
+  return `${year}-${String(monthIndex + 1).padStart(2, '0')}`
+}
+
 export function formatTodayLong() {
   return new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',

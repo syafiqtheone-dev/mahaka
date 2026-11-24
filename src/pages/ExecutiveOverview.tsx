@@ -35,7 +35,7 @@ import {
 import { DataTable } from '../components/DataTable'
 import { WarehouseVisualization } from '../components/WarehouseVisualization'
 import type { Delivery } from '../types'
-import { buildDailySummary, buildWeeklySummary } from '../lib/dataEngine'
+import { buildDailySummary, buildWeeklyPeriods } from '../lib/dataEngine'
 import { getDeliveryCode } from '../lib/referenceCode'
 import {
   buildBuyerIdentityLookup,
@@ -66,7 +66,7 @@ export function ExecutiveOverview({
   onImportClick,
 }: DashboardPageProps) {
   const daily = buildDailySummary(deliveries)
-  const weekly = buildWeeklySummary(deliveries, dataset.settings.monthlyTargetMt)
+  const weekly = buildWeeklyPeriods(deliveries, dataset.settings.monthlyTargetMt)
   const recent = [...deliveries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
   const topFactories = factorySummaries.slice(0, 5)
   const topBuyers = buyerSummaries.slice(0, 5)
@@ -298,7 +298,7 @@ export function ExecutiveOverview({
         <Card>
           <SectionHeader
             title="Weekly delivery performance"
-            subtitle="ISO week volume against a pro-rata weekly target."
+            subtitle="Delivery volume by fixed weekly period (Week 1–4) against the weekly target."
             actions={<Badge tone="amber">Target {formatQuantity(dataset.settings.monthlyTargetMt / 4)} / week</Badge>}
           />
           <WeeklyDeliveryChart data={weekly} targetMt={dataset.settings.monthlyTargetMt / 4} />
