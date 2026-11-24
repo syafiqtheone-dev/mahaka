@@ -4,6 +4,11 @@ import snapshot from '../data/reference-snapshot.json'
 import { importDeliveriesFromFile } from '../lib/importData'
 
 const STORAGE_KEY = 'bbm-pks-bi-dataset-v1'
+const SEQUENCE_STORAGE_KEY = 'bbm-pks-bi-sequence-v1'
+
+/** Delivery-dependent collections that are cleared by a clean delivery start,
+ * while master data, deposits, PUD, containers and other modules are preserved. */
+const DELIVERY_DEPENDENT_FACTORY_TX_TYPES = new Set(['delivery_deduction'])
 
 const DEFAULT_EXPEDITIONS: Expedition[] = [
   { id: 'exp-salam-pacific', name: 'Salam Pacific', prefix: 'SPNU' },
@@ -65,7 +70,27 @@ export function useDataset() {
 
   const resetToSnapshot = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY)
+    // The delivery sequence counter is stored separately and must be reset
+    // alongside the dataset, otherwise the next delivery keeps the old number.
+    localStorage.removeItem(SEQUENCE_STORAGE_KEY)
     setDataset(initialDataset)
+  }, [])
+
+  /**
+   * Clean Delivery Start: clear only delivery-dependent data and restart the
+   * reference sequence at 0001. Master data, deposits, PUD, containers and
+   * other modules are preserved.
+   */
+  const cleanDeliveryStart = useCallback(() => {
+    localStorage.removeItem(SEQUENCE_STORAGE_KEY)
+    setDataset((current) => ({
+      ...current,
+      deliveries: [],
+      factoryTransactions: current.factoryTransactions.filter(
+        (tx) => !DELIVERY_DEPENDENT_FACTORY_TX_TYPES.has(tx.type),
+      ),
+      overloadingRecords: [],
+    }))
   }, [])
 
   const updateSettings = useCallback((patch: Partial<Dataset['settings']>) => {
@@ -80,6 +105,7 @@ export function useDataset() {
     setDataset,
     importFile,
     resetToSnapshot,
+    cleanDeliveryStart,
     updateSettings,
     isImporting,
     storageError,

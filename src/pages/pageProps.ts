@@ -46,6 +46,7 @@ export interface DashboardPageProps {
   onImportFile: (file: File, mode: 'append' | 'replace') => Promise<ImportResult>
   isImporting: boolean
   onResetSnapshot: () => void
+  cleanDeliveryStart: () => void
   storageError: string
   onExportQualityCsv: () => void
   onUpdateSettings: (patch: Partial<Dataset['settings']>) => void

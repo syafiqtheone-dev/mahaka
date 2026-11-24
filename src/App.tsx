@@ -208,6 +208,7 @@ export default function App() {
     setDataset,
     importFile,
     resetToSnapshot,
+    cleanDeliveryStart,
     updateSettings,
     isImporting,
     storageError,
@@ -432,6 +433,16 @@ export default function App() {
     resetToSnapshot()
     setFilters(getDefaultFilters(initialDataset))
     showToast('Workspace reset to reference snapshot')
+  }
+
+  const onCleanDeliveryStart = () => {
+    const confirmed = window.confirm(
+      'Clean delivery start? This deletes all delivery transactions, delivery deductions and overloading records, and restarts the reference sequence at 0001. Master data, deposits, PUD, containers and other modules are preserved.',
+    )
+    if (!confirmed) return
+    cleanDeliveryStart()
+    setFilters(getDefaultFilters(dataset))
+    showToast('Clean delivery start — sequence reset to 0001')
   }
 
   const onCreateDeliveries = (deliveries: Delivery[]) => {
@@ -1381,6 +1392,7 @@ export default function App() {
     onImportFile,
     isImporting,
     onResetSnapshot,
+    cleanDeliveryStart: onCleanDeliveryStart,
     storageError,
     onExportQualityCsv,
     onUpdateSettings: updateSettings,

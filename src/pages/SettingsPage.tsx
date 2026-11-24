@@ -27,6 +27,7 @@ export function SettingsPage({
   quality,
   onUpdateSettings,
   onResetSnapshot,
+  cleanDeliveryStart,
   storageError,
 }: DashboardPageProps) {
   const [target, setTarget] = useState(String(dataset.settings.monthlyTargetMt * 1000))
@@ -177,6 +178,10 @@ export function SettingsPage({
             <Button variant="secondary" onClick={onResetSnapshot}>
               <RotateCcw size={15} />
               Reset to reference snapshot
+            </Button>
+            <Button variant="danger" onClick={cleanDeliveryStart}>
+              <Database size={15} />
+              Clean delivery start
             </Button>
           </div>
         </Card>
