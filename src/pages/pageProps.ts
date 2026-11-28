@@ -52,6 +52,7 @@ export interface DashboardPageProps {
   onUpdateSettings: (patch: Partial<Dataset['settings']>) => void
   onCreateDeliveries: (deliveries: Delivery[]) => void
   onUpdateDelivery: (id: string, input: DeliveryEditInput, reason: string) => MasterDataResult
+  onDeleteDelivery: (id: string) => void
   onAddFactory: (input: FactoryInput) => MasterDataResult
   onAddBuyer: (input: BuyerInput) => MasterDataResult
   onAddOrigin: (input: OriginInput) => MasterDataResult

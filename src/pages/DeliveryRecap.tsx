@@ -11,6 +11,7 @@ import {
   Plus,
   Scale,
   Truck,
+  Trash2,
   Upload,
 } from 'lucide-react'
 import type { DashboardPageProps } from './pageProps'
@@ -71,6 +72,7 @@ export function DeliveryRecap({
   onImportClick,
   onCreateDeliveries,
   onUpdateDelivery,
+  onDeleteDelivery,
 }: DashboardPageProps) {
   const [view, setView] = useState<RecapView>('transactions')
   const [search, setSearch] = useState('')
@@ -248,6 +250,11 @@ export function DeliveryRecap({
                   label: 'Edit delivery',
                   icon: <Pencil size={14} />,
                   onClick: () => setEditing(row),
+                },
+                {
+                  label: 'Delete delivery',
+                  icon: <Trash2 size={14} />,
+                  onClick: () => onDeleteDelivery(row.id),
                 },
                 {
                   label: 'View edit history',

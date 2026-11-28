@@ -454,6 +454,23 @@ export default function App() {
     showToast('Clean delivery start — sequence reset to 0001')
   }
 
+  const onDeleteDelivery = (id: string) => {
+    setDataset((current) => {
+      const merged = current.deliveries.filter((d) => d.id !== id)
+      return {
+        ...current,
+        deliveries: merged,
+        meta: {
+          ...current.meta,
+          recordCount: merged.length,
+          firstDate: merged[0]?.date ?? null,
+          lastDate: merged.at(-1)?.date ?? null,
+        },
+      }
+    })
+    showToast('Delivery deleted')
+  }
+
   const onCreateDeliveries = (deliveries: Delivery[]) => {
     if (!deliveries.length) return
     setDataset((current) => {
@@ -1410,6 +1427,7 @@ export default function App() {
     onUpdateSettings: updateSettings,
     onCreateDeliveries,
     onUpdateDelivery,
+    onDeleteDelivery,
     onAddFactory,
     onAddBuyer,
     onAddOrigin,
