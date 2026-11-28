@@ -60,7 +60,7 @@ export async function buildPdfDocument(
     title: pdfText(`${REPORT_TITLE} - ${config.type}`),
     subject: 'PKS Operations Report',
     author: COMPANY,
-    creator: 'BBM PKS Operations Dashboard',
+    creator: 'Mahaka Gama Borneo Operations Dashboard',
   })
 
   const scope = resolveScope(baseDeliveries, config)
@@ -91,9 +91,9 @@ const INK_SOFT: RGB = [51, 65, 85]
 const RED: RGB = [212, 93, 117]
 const AMBER: RGB = [245, 163, 74]
 
-const COMPANY = 'PT BORNEO BERSINERGI MANDIRI'
+const COMPANY = 'MAHAKA GAMA BORNEO'
 const REPORT_TITLE = 'PKS OPERATIONS REPORT'
-const GENERATED_FROM = 'Generated from BBM PKS Operations Dashboard'
+const GENERATED_FROM = 'Generated from Mahaka Gama Borneo Operations Dashboard'
 
 const PAGE_W = 297
 const PAGE_H = 210
@@ -177,7 +177,7 @@ function drawHeader(doc: Doc, scope: ReportScope, title: string) {
   doc.setFillColor(...EMERALD)
   doc.rect(0, 21, PAGE_W, 1.4, 'F')
 
-  const hasLogo = (doc as Doc & { __bbmLogo?: string }).__bbmLogo
+  const hasLogo = (doc as Doc & { __mgbLogo?: string }).__mgbLogo
   let textX = M
   if (hasLogo) {
     try {
@@ -192,7 +192,7 @@ function drawHeader(doc: Doc, scope: ReportScope, title: string) {
     doc.setTextColor(...WHITE)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(9)
-    doc.text('BBM', M + 6, 11.6, { align: 'center' })
+    doc.text('MGB', M + 6, 11.6, { align: 'center' })
     textX = M + 16
   }
 
@@ -246,7 +246,7 @@ function drawFooter(doc: Doc, page: number, total: number, scope: ReportScope) {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(7)
   doc.setTextColor(...MUTED_2)
-  doc.text(pdfText(`PT Borneo Bersinergi Mandiri  |  ${scope.periodLabel}`), M, y + 2.5)
+  doc.text(pdfText(`Mahaka Gama Borneo  |  ${scope.periodLabel}`), M, y + 2.5)
   doc.text(pdfText(GENERATED_FROM), PAGE_W / 2, y + 2.5, { align: 'center' })
   doc.setTextColor(...MUTED)
   doc.setFont('helvetica', 'bold')
@@ -423,7 +423,7 @@ async function drawTable(
 async function loadLogo(doc: Doc): Promise<void> {
   try {
     const base = import.meta.env.BASE_URL ?? '/'
-    const response = await fetch(`${base}bbm-logo.png`)
+    const response = await fetch(`${base}mgb-logo.jpeg`)
     if (!response.ok) return
     const blob = await response.blob()
     const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -432,7 +432,7 @@ async function loadLogo(doc: Doc): Promise<void> {
       reader.onerror = () => reject(reader.error)
       reader.readAsDataURL(blob)
     })
-    ;(doc as Doc & { __bbmLogo?: string }).__bbmLogo = dataUrl
+    ;(doc as Doc & { __mgbLogo?: string }).__mgbLogo = dataUrl
   } catch {
     /* monogram fallback is used */
   }
@@ -686,10 +686,10 @@ export async function generatePdfReport(
 
 function buildFilename(config: PdfReportConfig): string {
   if (config.type === 'daily') {
-    return `BBM_PKS_Daily_Report_${config.date ?? 'latest'}.pdf`
+    return `MGB_CangkangSawit_Daily_Report_${config.date ?? 'latest'}.pdf`
   }
   if (config.type === 'monthly') {
-    return `BBM_PKS_Monthly_Report_${config.month ?? 'latest'}.pdf`
+    return `MGB_CangkangSawit_Monthly_Report_${config.month ?? 'latest'}.pdf`
   }
-  return `BBM_PKS_Full_Dashboard_${new Date().toISOString().slice(0, 10)}.pdf`
+  return `MGB_CangkangSawit_Full_Dashboard_${new Date().toISOString().slice(0, 10)}.pdf`
 }

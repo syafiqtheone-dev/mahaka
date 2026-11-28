@@ -1,6 +1,6 @@
 {
   "meta": {
-    "name": "BBM PKS Business Intelligence snapshot",
+    "name": "Mahaka Gama Borneo Operations snapshot",
     "source": "bbm-pks-operations reference Supabase public read-only dataset",
     "sourceUrl": "https://github.com/syafiqtheone-dev/bbm-pks-operations",
     "fetchedAt": "2026-11-23T22:00:27.082867+00:00",
@@ -235,6 +235,6 @@
   "settings": {
     "monthlyTargetMt": 1500.0,
     "currency": "IDR",
-    "companyName": "PT Borneo Bersinergi Mandiri"
+    "companyName": "Mahaka Gama Borneo"
   }
 }

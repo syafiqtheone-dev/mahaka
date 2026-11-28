@@ -214,7 +214,7 @@ export function SettingsPage({
               <div>
                 <strong>Production authentication</strong>
                 <p>
-                  Deploy this independent application behind BBM's corporate SSO or identity provider.
+                  Deploy this independent application behind Mahaka Gama Borneo's corporate SSO or identity provider.
                   The supplied SQL schema includes a Supabase/PostgreSQL role and row-level security
                   pattern for a production deployment.
                 </p>

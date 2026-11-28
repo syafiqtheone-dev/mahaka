@@ -39,7 +39,7 @@ export async function saveCloudDataset(dataset: Dataset): Promise<void> {
   const { error } = await supabase.from('datasets').upsert(
     {
       id: DATASET_ID,
-      name: 'BBM PKS Operations',
+      name: 'Mahaka Gama Borneo Operations',
       data: dataset,
       updated_at: new Date().toISOString(),
     },

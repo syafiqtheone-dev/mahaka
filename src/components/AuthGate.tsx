@@ -27,9 +27,9 @@ export function AuthGate() {
     <div className="auth-screen">
       <div className="auth-card">
         <div className="auth-brand">
-          <span className="auth-logo">BBM</span>
+          <span className="auth-logo">MGB</span>
           <div>
-            <div className="auth-company">PT Borneo Bersinergi Mandiri</div>
+            <div className="auth-company">Mahaka Gama Borneo</div>
             <div className="auth-sub">PKS Operations Dashboard</div>
           </div>
         </div>

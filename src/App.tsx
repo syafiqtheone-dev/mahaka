@@ -268,7 +268,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    document.title = 'BBM | PKS Business Intelligence'
+    document.title = 'Mahaka Gama Borneo | Cangkang Sawit Operations'
   }, [])
 
   useEffect(() => {
@@ -1468,7 +1468,7 @@ export default function App() {
     return (
       <div className="auth-screen">
         <div className="auth-card auth-loading">
-          <span className="auth-logo">BBM</span>
+          <span className="auth-logo">MGB</span>
           <Loader2 size={22} className="spin" />
           <p>Connecting…</p>
         </div>
@@ -1484,9 +1484,9 @@ export default function App() {
     <div className="app-shell">
       <aside className={clsx('sidebar', mobileOpen && 'open')}>
         <div className="brand">
-          <img src="/bbm-logo.png" alt="PT Borneo Bersinergi Mandiri" className="brand-logo" />
+          <img src="/mgb-logo.jpeg" alt="Mahaka Gama Borneo" className="brand-logo" />
           <div className="brand-copy">
-            <strong>BBM</strong>
+            <strong>MGB</strong>
             <span>PKS Business Intelligence</span>
           </div>
           <button
@@ -1525,7 +1525,7 @@ export default function App() {
         </nav>
 
         <div className="sidebar-foot">
-          <div className="workspace-avatar">BBM</div>
+          <div className="workspace-avatar">MGB</div>
           <div>
             <strong>Management workspace</strong>
             <span>{formatInteger(dataset.deliveries.length)} delivery records</span>
@@ -1545,7 +1545,7 @@ export default function App() {
               <Menu size={19} />
             </button>
             <div className="crumb">
-              <span>PT Borneo Bersinergi Mandiri</span>
+              <span>Mahaka Gama Borneo</span>
               <span className="crumb-sep">/</span>
               <strong>{PAGE_META[page].crumb}</strong>
             </div>
@@ -1606,7 +1606,7 @@ export default function App() {
             <Button size="sm" variant="ghost" onClick={onPrint} aria-label="Print report">
               <Printer size={15} />
             </Button>
-            <div className="topbar-avatar">BBM</div>
+            <div className="topbar-avatar">MGB</div>
           </div>
         </header>
 
@@ -1626,7 +1626,7 @@ export default function App() {
         </main>
 
         <footer className="app-footer">
-          <span>BBM | PKS Business Intelligence</span>
+          <span>Mahaka Gama Borneo | Cangkang Sawit Operations</span>
           <span>
             <Database size={12} /> {formatInteger(dataset.deliveries.length)} records ·{' '}
             {dataset.meta.quantityUnit} · local-first workspace

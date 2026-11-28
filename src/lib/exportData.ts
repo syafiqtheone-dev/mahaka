@@ -193,7 +193,7 @@ export async function exportWorkbook(
 ) {
   const ExcelJS = (await import('exceljs')).default
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'BBM PKS Business Intelligence'
+  workbook.creator = 'Mahaka Gama Borneo Operations'
   workbook.created = new Date()
   const summary = summarizeDeliveries(dataset, deliveries)
   const factories = buildFactorySummaries(deliveries)
@@ -216,8 +216,8 @@ export async function exportWorkbook(
   ]
   addTitle(
     summarySheet,
-    'BBM | PKS Business Intelligence',
-    `PT Borneo Bersinergi Mandiri · ${filterText}`,
+    'Mahaka Gama Borneo | Cangkang Sawit Operations',
+    `Mahaka Gama Borneo · ${filterText}`,
   )
   summarySheet.addRow([])
   const metricRows = [

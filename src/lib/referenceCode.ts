@@ -1,6 +1,6 @@
 import type { Dataset, Delivery } from '../types'
 
-export const COMPANY_CODE = 'BBM'
+export const COMPANY_CODE = 'MGB'
 
 export const PRIMARY_COMMODITY = 'PKS'
 
