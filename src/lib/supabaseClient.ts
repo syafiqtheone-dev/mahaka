@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Dataset } from '../types.ts'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://avwmymwmweazwboqgfcz.supabase.co'
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || 'sb_publishable_u6DTOOYX5auZWGi0qzmurA_te3SjBEW'
 
 /** True when both env vars are present, so the app knows to use the cloud. */
 export const isSupabaseConfigured = Boolean(url && anonKey)
