@@ -248,7 +248,7 @@ export function FactoryDeposits({
       align: 'right',
       sortValue: (row) => row.availableBalanceMt,
       render: (row) => (
-        <span style={balanceStyle(row.availableBalanceMt)}>{formatQuantity(row.availableBalanceMt)}</span>
+        <span style={{...balanceStyle(row.availableBalanceMt), fontSize: '1.15rem', fontWeight: 700}}>{formatQuantity(row.availableBalanceMt)}</span>
       ),
     },
   ]
