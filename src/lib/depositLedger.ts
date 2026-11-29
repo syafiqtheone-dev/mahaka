@@ -393,7 +393,7 @@ export function computeDepositLedger(
       if (entry.status === 'pending' && entry.remainingQuantityMt > 0) {
         summary.pendingOverloadingMt = round(summary.pendingOverloadingMt + entry.remainingQuantityMt)
       }
-      if (entry.remainingQuantityMt > 0) {
+      if (entry.status !== 'paid' && entry.remainingQuantityMt > 0) {
         summary.outstandingOverloadingMt = round(
           summary.outstandingOverloadingMt + entry.remainingQuantityMt,
         )
